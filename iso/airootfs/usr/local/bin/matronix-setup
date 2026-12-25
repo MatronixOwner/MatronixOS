@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# matronix-setup — помощник MatronixOS: игры, обновления, полезное.
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+matronix-setup — помощник MatronixOS
+
+Команды:
+  steam            Установить Steam (игры через Proton)
+  games            Что предустановлено для игр и как достать остальное
+  update           Обновить систему (pacman -Syu)
+  info             Информация о системе
+  help             Эта справка
+
+Примеры:
+  sudo matronix-setup steam
+  matronix-setup games
+EOF
+}
+
+cmd_steam() {
+    echo ">>> Установка Steam (нужен интернет)..."
+    sudo pacman -S --needed --noconfirm steam
+    echo
+    echo "Готово! Запуск: Steam в меню приложений или 'steam' в терминале."
+}
+
+cmd_games() {
+    cat <<'EOF'
+Игры в MatronixOS
+=================
+Предустановлено:
+  * MatronixPrismLauncher — лаунчер Minecraft Java (моды из Modrinth)
+  * драйверы Vulkan (AMD/Intel), Mesa, GameMode, MangoHud
+
+Что поставить одной командой:
+  sudo matronix-setup steam     — Steam + игры через Proton
+  sudo pacman -S lutris         — установщик игр из GOG и других магазинов
+  sudo pacman -S heroic         — Epic/GOG лаунчер (Heroic)
+
+Полезное:
+  gamemoderun %command%         — добавить в запуск игры (Steam: параметры запуска)
+  mangohud %command%            — FPS-счётчик в игре
+EOF
+}
+
+cmd_update() {
+    echo ">>> Обновление системы..."
+    sudo pacman -Syu --noconfirm
+}
+
+cmd_info() {
+    echo "MatronixOS | ядро $(uname -r)"
+    echo "ОЗУ: $(free -h | awk '/Mem: {print $2 " всего, " $7 " доступно"}')"
+    grep PRETTY /etc/os-release 2>/dev/null || true
+}
+
+case "${1:-help}" in
+    steam)      cmd_steam ;;
+    games)      cmd_games ;;
+    update)     cmd_update ;;
+    info)       cmd_info ;;
+    help|-h|--help) usage ;;
+    *)          echo "Неизвестная команда: $1"; usage; exit 1 ;;
+esac

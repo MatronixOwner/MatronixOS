@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MatronixPrismLauncher
+GenericName=Лаунчер Minecraft
+Comment=Сборки Minecraft и моды из Modrinth
+Exec=matronix-launcher %u
+Icon=matronix-launcher
+Terminal=false
+MimeType=x-scheme-handler/minecraft;
+Categories=Game;
+StartupNotify=true

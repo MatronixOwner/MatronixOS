@@ -1,0 +1,14 @@
+# Скачиваемое при сборке (scripts/fetch-assets.sh)
+.tmp/
+out/
+
+# Ресурсы темы WhiteSur и приложений Matronix, размещаемые в airootfs при сборке
+iso/airootfs/opt/
+iso/airootfs/usr/share/plasma/desktoptheme/
+iso/airootfs/usr/share/plasma/look-and-feel/
+iso/airootfs/usr/share/aurorae/
+iso/airootfs/usr/share/color-schemes/
+iso/airootfs/usr/share/Kvantum/
+iso/airootfs/usr/share/icons/WhiteSur/
+iso/airootfs/usr/share/icons/WhiteSur-cursors/
+iso/airootfs/etc/skel/.config/plasma-org.kde.plasma.desktop-layout.js

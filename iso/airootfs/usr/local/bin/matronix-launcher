@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# matronix-launcher — MatronixPrismLauncher (Minecraft Java)
+export APPIMAGE_EXTRACT_AND_RUN=1
+exec /opt/matronix/launcher/matronix-launcher "$@"

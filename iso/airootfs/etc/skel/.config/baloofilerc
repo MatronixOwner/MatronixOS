@@ -1,0 +1,6 @@
+# Индексация файлов выключена — экономим RAM и CPU на слабых ПК
+[BasicSettings]
+Indexing-Enabled=false
+
+[Filtering]
+Only Basic Indexing=true
