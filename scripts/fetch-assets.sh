@@ -130,7 +130,7 @@ if [ ! -x "$AIROOTFS/usr/bin/calamares" ]; then
     log "Собираем Calamares v3.3.14"
     pacman -S --needed --noconfirm \
         base-devel cmake qt6-base qt6-declarative qt6-tools qt6-svg \
-        yaml-cpp polkit-qt6 extra-cmake-modules kf6-coreaddons kf6-i18n \
+        yaml-cpp polkit-qt6 extra-cmake-modules kcoreaddons ki18n \
         kpmcore libxml2 python
     if [ ! -f "$CACHE/calamares.tar.gz" ]; then
         curl -fsSL -o "$CACHE/calamares.tar.gz" \
