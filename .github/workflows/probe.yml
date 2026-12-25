@@ -1,0 +1,26 @@
+name: Probe packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Query Arch package names
+        run: |
+          set -euo pipefail
+          docker run --rm archlinux:latest bash -c '
+            set -uo pipefail
+            pacman -Sy --noconfirm --needed archlinux-keyring >/dev/null 2>&1 || true
+            echo "::notice title=KF6 packages::$(pacman -Ss "^kf6-" 2>/dev/null | head -40 | tr "\n" "|")"
+            echo "::notice title=coreaddons::$(pacman -Ss coreaddons 2>/dev/null | head -10 | tr "\n" "|")"
+            echo "::notice title=ki18n::$(pacman -Ss ki18n 2>/dev/null | head -10 | tr "\n" "|")"
+            for p in kcoreaddons ki18n kf6-coreaddons kf6-i18n extra-cmake-modules polkit-qt6 yaml-cpp kpmcore qt6-declarative qt6-tools; do
+              if pacman -Si "$p" >/dev/null 2>&1; then echo "::notice title=probe::OK $p"; else echo "::notice title=probe::MISS $p"; fi
+            done
+          '
