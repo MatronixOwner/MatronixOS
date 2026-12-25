@@ -64,7 +64,7 @@ jobs:
               pacman-key --init
               pacman -Sy --noconfirm --needed archlinux-keyring
               echo "[2/4] установка archiso"
-              pacman -S --noconfirm --needed archiso git curl python
+              pacman -S --noconfirm --needed archiso git curl python file
               echo "[3/4] fetch-assets (темы, браузер, лаунчер)"
               ./scripts/fetch-assets.sh
               echo "[4/4] mkarchiso"
