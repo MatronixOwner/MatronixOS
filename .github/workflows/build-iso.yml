@@ -54,18 +54,31 @@ jobs:
       - name: Build ISO (archiso in privileged container)
         run: |
           set -euo pipefail
-          docker run --rm --privileged \
+          if ! docker run --rm --privileged \
             -v "$PWD:/workspace" \
             -w /workspace \
             archlinux:latest \
             bash -c '
               set -euo pipefail
+              echo "[1/4] pacman-key"
               pacman-key --init
               pacman -Sy --noconfirm --needed archlinux-keyring
+              echo "[2/4] установка archiso"
               pacman -S --noconfirm --needed archiso git curl python
+              echo "[3/4] fetch-assets (темы, браузер, лаунчер)"
               ./scripts/fetch-assets.sh
+              echo "[4/4] mkarchiso"
               mkarchiso -v -w /workspace/.tmp/work -o /workspace/out /workspace/iso
-            '
+            ' 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+            {
+              echo "### Ошибка сборки MatronixOS (последние строки лога)"
+              echo '```'
+              tail -n 100 "$RUNNER_TEMP/build.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Сборка ISO упала::$(tr '\n' ' ' < "$RUNNER_TEMP/build.log" | tail -c 1900)"
+            exit 1
+          fi
 
       - name: Fix ownership
         run: sudo chown -R "$(id -u):$(id -g)" out .tmp || true
