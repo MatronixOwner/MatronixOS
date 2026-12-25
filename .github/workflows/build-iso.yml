@@ -3,14 +3,7 @@ name: Build ISO
 on:
   push:
     branches: [main]
-    paths:
-      - 'iso/**'
-      - 'scripts/**'
-      - 'branding/**'
-      - 'build.sh'
-      - 'tools/**'
-      - '.github/workflows/build-iso.yml'
-  tags: ['v*']
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
