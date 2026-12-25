@@ -124,6 +124,29 @@ python3 -m venv "$AIROOTFS/opt/matronix/browser/venv"
     -r "$AIROOTFS/opt/matronix/browser/requirements.txt"
 chmod +x "$AIROOTFS/opt/matronix/browser/venv/bin/"* || true
 
+# ------------------------------------------- 3b. Calamares (установщик)
+# В официальных репозиториях Arch пакета calamares нет — собираем релиз с GitHub.
+if [ ! -x "$AIROOTFS/usr/bin/calamares" ]; then
+    log "Собираем Calamares v3.3.14"
+    pacman -S --needed --noconfirm \
+        base-devel cmake qt6-base qt6-declarative qt6-tools qt6-svg \
+        yaml-cpp polkit-qt6 extra-cmake-modules kf6-coreaddons kf6-i18n \
+        kpmcore libxml2 python
+    if [ ! -f "$CACHE/calamares.tar.gz" ]; then
+        curl -fsSL -o "$CACHE/calamares.tar.gz" \
+            https://github.com/calamares/calamares/archive/refs/tags/v3.3.14.tar.gz
+    fi
+    rm -rf "$CACHE/calamares-src" "$CACHE/calamares-build"
+    mkdir -p "$CACHE/calamares-src"
+    tar xzf "$CACHE/calamares.tar.gz" -C "$CACHE/calamares-src" --strip-components=1
+    cmake -S "$CACHE/calamares-src" -B "$CACHE/calamares-build" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$CACHE/calamares-build" -j"$(nproc)"
+    DESTDIR="$AIROOTFS" cmake --install "$CACHE/calamares-build"
+    chmod +x "$AIROOTFS/usr/bin/calamares"
+fi
+
 # ------------------------------------ 4. MatronixPrismLauncher (Minecraft)
 LAUNCHER_URL="https://github.com/MatronixOwner/MatronixLauncher/releases/download/v0.1.0-alpha.12/MatronixPrismLauncher-Linux-portable.tar.gz"
 if [ ! -f "$CACHE/launcher.tar.gz" ]; then

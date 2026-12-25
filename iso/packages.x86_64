@@ -48,22 +48,30 @@ wireless-regdb
 # --- Рабочий стол KDE Plasma (тёмный, лёгкий) ---
 bluedevil
 breeze
-calamares
 dolphin
 gwenview
 kate
 kcalc
+kf6-coreaddons
+kf6-i18n
 konsole
 kpmcore
 kvantum
+libxml2
 okular
 plasma-meta
 plasma-nm
 plasma-pa
+polkit-qt6
+qt6-declarative
 qt6-svg
+qt6-tools
 sddm
 spectacle
 xdg-utils
+yaml-cpp
+# calamares собирается из исходников в scripts/fetch-assets.sh
+# (в официальных репозиториях Arch его нет)
 
 # --- Кодеки и мультимедиа ---
 ffmpeg
@@ -89,15 +97,8 @@ vulkan-radeon
 curl
 git
 less
-libnss3
-libnspr4
-libxcb-cursor
-libxcb-icccm
-libxcb-image
-libxcb-keysyms
-libxcb-render-util
-libxcb-shape
-libxcb-xkb
+nss
+nspr
 libxcomposite
 libxdamage
 libxkbcommon-x11
@@ -119,6 +120,11 @@ unzip
 usbutils
 vim
 wget
+xcb-util-cursor
+xcb-util-image
+xcb-util-keysyms
+xcb-util-renderutil
+xcb-util-wm
 zip
 
 # --- Гостевые ОС (удобно тестировать ISO в виртуалках) ---
