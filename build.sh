@@ -19,7 +19,7 @@ docker run --rm --privileged \
         set -euo pipefail
         pacman-key --init
         pacman -Sy --noconfirm --needed archlinux-keyring
-        pacman -S --noconfirm --needed archiso git curl python
+        pacman -S --noconfirm --needed archiso git curl python file
         ./scripts/fetch-assets.sh
         mkarchiso -v -w /workspace/.tmp/build/work -o /workspace/out /workspace/iso
     '

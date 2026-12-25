@@ -137,21 +137,41 @@ tar xzf "$CACHE/launcher.tar.gz" -C "$CACHE/launcher-extract"
 rm -rf "$AIROOTFS/opt/matronix/launcher"
 mkdir -p "$AIROOTFS/opt/matronix/launcher"
 
-img="$(find "$CACHE/launcher-extract" -maxdepth 4 -name '*.AppImage' | head -n1 || true)"
+# Нормализуем к единому бинарнику /opt/matronix/launcher/matronix-launcher.
+# Структура архива может меняться: AppImage, каталог с бинарником, AppRun.
+img="$(find "$CACHE/launcher-extract" -maxdepth 5 -name '*.AppImage' | head -n1 || true)"
 if [ -n "$img" ]; then
     cp "$img" "$AIROOTFS/opt/matronix/launcher/matronix-launcher"
 else
-    # Portable-архив: копируем дерево целиком и ищем главный бинарник
     cp -r "$CACHE/launcher-extract/." "$AIROOTFS/opt/matronix/launcher/"
-    mainexe="$(find "$AIROOTFS/opt/matronix/launcher" -maxdepth 3 -type f -perm -u+x \
-               \( -iname '*matronix*' -o -iname '*prism*' -o -iname '*launcher*' \) \
-               ! -name '*.so*' ! -name '*.py' | head -n1 || true)"
-    if [ -n "$mainexe" ] && [ "$(basename "$mainexe")" != "matronix-launcher" ]; then
+    mainexe="$(find "$AIROOTFS/opt/matronix/launcher" -maxdepth 5 -type f \
+               \( -iname '*matronix*' -o -iname '*prism*' -o -iname '*launcher*' -o -name 'AppRun' \) \
+               ! -name '*.so*' ! -name '*.py' ! -name '*.desktop' ! -name '*.png' ! -name '*.svg' \
+               ! -name '*.svgz' ! -name '*.xml' ! -name '*.json' ! -name '*.txt' ! -name '*.md' \
+               ! -name '*.jar' ! -name '*.conf' | head -n1 || true)"
+    if [ -z "$mainexe" ]; then
+        # запасной вариант: самый большой исполняемый файл
+        mainexe="$(find "$AIROOTFS/opt/matronix/launcher" -maxdepth 5 -type f -size +5M \
+                   -exec file {} \; 2>/dev/null | grep -m1 'ELF.*executable' | cut -d: -f1 || true)"
+    fi
+    if [ -z "$mainexe" ]; then
+        echo "ОШИБКА: не удалось найти бинарник лаунчера в архиве. Содержимое:"
+        find "$CACHE/launcher-extract" | head -n 60
+        exit 1
+    fi
+    if [ "$(basename "$mainexe")" != "matronix-launcher" ]; then
         ln -sf "$mainexe" "$AIROOTFS/opt/matronix/launcher/matronix-launcher"
     fi
 fi
-chmod +x "$AIROOTFS/opt/matronix/launcher/matronix-launcher" 2>/dev/null || true
-find "$AIROOTFS/opt/matronix/launcher" -maxdepth 1 -type f -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
+chmod +x "$AIROOTFS/opt/matronix/launcher/matronix-launcher"
+# исполняемые скрипты рядом (если есть)
+find "$AIROOTFS/opt/matronix/launcher" -maxdepth 2 -type f -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
+
+# Гарантия: файл обязан существовать (mkarchiso применяет file_permissions к нему)
+if [ ! -e "$AIROOTFS/opt/matronix/launcher/matronix-launcher" ]; then
+    echo "ОШИБКА: /opt/matronix/launcher/matronix-launcher так и не появился"
+    exit 1
+fi
 
 # Иконка лаунчера (если есть в архиве)
 icon="$(find "$CACHE/launcher-extract" -maxdepth 4 -type f -name '*.png' \
