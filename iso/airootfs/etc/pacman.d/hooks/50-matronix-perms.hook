@@ -1,5 +1,5 @@
 # remove from airootfs!
-# Восстанавливаем +x после нормализации прав overlay-файлов (venv, AppImage, ярлыки)
+# Восстанавливаем +x после нормализации прав overlay-файлов (venv, AppImage, calamares, ярлыки)
 [Trigger]
 Operation = Install
 Type = Package
@@ -9,4 +9,4 @@ Target = base
 Description = Restoring executable permissions for MatronixOS extras...
 When = PostTransaction
 Depends = coreutils
-Exec = /bin/sh -c "chmod +x /usr/local/bin/* /opt/matronix/launcher/* /opt/matronix/browser/venv/bin/* /home/matronix/Desktop/*.desktop 2>/dev/null; true"
+Exec = /bin/sh -c "chmod +x /usr/local/bin/* /opt/matronix/launcher/* /opt/matronix/browser/venv/bin/* /home/matronix/Desktop/*.desktop /usr/bin/calamares 2>/dev/null; find /usr/lib/calamares -type f -exec chmod +x {} + 2>/dev/null; true"
