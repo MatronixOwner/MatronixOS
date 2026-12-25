@@ -160,7 +160,9 @@ else
         exit 1
     fi
     if [ "$(basename "$mainexe")" != "matronix-launcher" ]; then
-        ln -sf "$mainexe" "$AIROOTFS/opt/matronix/launcher/matronix-launcher"
+        # Относительный симлинг: после копирования airootfs в workdir он должен
+        # разрешаться внутри дерева (абсолютный указал бы на исходники снаружи).
+        ln -sfn --relative "$mainexe" "$AIROOTFS/opt/matronix/launcher/matronix-launcher"
     fi
 fi
 chmod +x "$AIROOTFS/opt/matronix/launcher/matronix-launcher"
