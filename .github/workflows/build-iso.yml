@@ -63,6 +63,9 @@ jobs:
               echo "[1/4] pacman-key"
               pacman-key --init
               pacman -Sy --noconfirm --needed archlinux-keyring
+              echo "::notice title=probe kf6::$(pacman -Ss "^kf6-" 2>/dev/null | head -40 | tr "\n" "|")"
+              echo "::notice title=probe coreaddons::$(pacman -Ss coreaddons 2>/dev/null | head -8 | tr "\n" "|")"
+              echo "::notice title=probe ki18n::$(pacman -Ss ki18n 2>/dev/null | head -8 | tr "\n" "|")"
               echo "[2/4] установка archiso"
               pacman -S --noconfirm --needed archiso git curl python file
               echo "[3/4] fetch-assets (темы, браузер, лаунчер)"
