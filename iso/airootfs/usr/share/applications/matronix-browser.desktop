@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Matronix
+GenericName=Браузер
+Comment=Браузер MatronixOS
+Comment[en]=MatronixOS web browser
+Exec=matronix-browser %u
+Icon=matronix-browser
+Terminal=false
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+Categories=Network;WebBrowser;
+StartupNotify=true
+StartupWMClass=Matronix

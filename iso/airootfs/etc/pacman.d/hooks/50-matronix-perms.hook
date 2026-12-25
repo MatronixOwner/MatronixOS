@@ -1,0 +1,12 @@
+# remove from airootfs!
+# Восстанавливаем +x после нормализации прав overlay-файлов (venv, AppImage, ярлыки)
+[Trigger]
+Operation = Install
+Type = Package
+Target = base
+
+[Action]
+Description = Restoring executable permissions for MatronixOS extras...
+When = PostTransaction
+Depends = coreutils
+Exec = /bin/sh -c "chmod +x /usr/local/bin/* /opt/matronix/launcher/* /opt/matronix/browser/venv/bin/* /home/matronix/Desktop/*.desktop 2>/dev/null; true"

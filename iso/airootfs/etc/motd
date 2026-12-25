@@ -1,0 +1,9 @@
+
+  MatronixOS — лёгкая тёмная система в стиле macOS (KDE Plasma)
+
+  * Установка:   запустите «Установка MatronixOS» на рабочем столе
+                 (или в терминале: sudo calamares)
+  * Пользователь live-сессии: matronix / matronix  (sudo без пароля)
+  * Игры:        matronix-setup steam   — поставить Steam
+  * Помощь:      matronix-setup help
+

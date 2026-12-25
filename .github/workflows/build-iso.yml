@@ -1,0 +1,159 @@
+name: Build ISO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'iso/**'
+      - 'scripts/**'
+      - 'branding/**'
+      - 'build.sh'
+      - 'tools/**'
+      - '.github/workflows/build-iso.yml'
+  tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Сборка ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost
+          sudo docker system prune -af
+          df -h /
+
+      - name: Prepare loop devices
+        run: |
+          set -euo pipefail
+          sudo modprobe loop || true
+          if ! sudo losetup -f >/dev/null 2>&1; then
+            for i in $(seq 0 15); do
+              [[ -e "/dev/loop$i" ]] || sudo mknod "/dev/loop$i" b 7 "$i" || true
+            done
+          fi
+          sudo losetup -f
+
+      - name: Build ISO (archiso in privileged container)
+        run: |
+          set -euo pipefail
+          docker run --rm --privileged \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            archlinux:latest \
+            bash -c '
+              set -euo pipefail
+              pacman-key --init
+              pacman -Sy --noconfirm --needed archlinux-keyring
+              pacman -S --noconfirm --needed archiso git curl python
+              ./scripts/fetch-assets.sh
+              mkarchiso -v -w /workspace/.tmp/work -o /workspace/out /workspace/iso
+            '
+
+      - name: Fix ownership
+        run: sudo chown -R "$(id -u):$(id -g)" out .tmp || true
+
+      - name: Verify, checksum, split
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xorriso
+          iso=$(ls out/*.iso | head -1)
+          base=$(basename "$iso")
+          echo "ISO: $base ($(du -h "$iso" | cut -f1))"
+
+          boot="$(xorriso -indev "$iso" -report_el_torito plain 2>/dev/null)"
+          printf '%s\n' "$boot" | grep -qi 'El Torito'
+          xorriso -indev "$iso" -ls /arch/boot/x86_64 2>/dev/null | grep -q 'initramfs-linux.img'
+          xorriso -indev "$iso" -ls /EFI/BOOT 2>/dev/null | grep -qi 'BOOTX64.EFI'
+          echo "Проверка загрузчика: OK"
+
+          (cd out && sha256sum "$base" > "$base.sha256")
+
+          # GitHub Releases: не более 2 ГБ на файл — дробим при необходимости
+          size=$(stat -c%s "$iso")
+          max=$((1900 * 1024 * 1024))
+          if (( size > max )); then
+            echo "ISO больше 1900 МБ — делим на части"
+            split -b 1900M -d -a 3 "$iso" "$iso.part-"
+            rm -f "$iso"
+          fi
+          cp tools/reassemble-iso.sh out/
+          chmod +x out/reassemble-iso.sh
+          ls -lh out/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: matronixos-iso
+          path: |
+            out/*.part-*
+            out/*.iso
+            out/*.sha256
+            out/reassemble-iso.sh
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd out
+          shopt -s nullglob
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            release_tag="$GITHUB_REF_NAME"
+          else
+            release_tag="nightly"
+          fi
+
+          assets=( *.part-* *.iso *.sha256 reassemble-iso.sh )
+          if (( ${#assets[@]} == 0 )); then
+            echo "Нет файлов для релиза"; exit 1
+          fi
+
+          notes="$(cat <<EOF
+          MatronixOS — лёгкая тёмная игровая система (KDE Plasma в стиле macOS).
+
+          **Скачивание:** если в релизе есть \`*.part-*\` — скачай ВСЕ части в одну папку и запусти \`./reassemble-iso.sh <имя.iso>\`. Если есть обычный \`.iso\` — он готов сразу.
+
+          **Запись:** balenaEtcher, Rufus (DD-режим) или \`dd if=... of=/dev/sdX bs=4M status=progress\`.
+
+          **Вход в live:** пользователь \`matronix\`, пароль \`matronix\`. Установка запускается сама.
+          EOF
+          )"
+
+          if gh release view "$release_tag" >/dev/null 2>&1; then
+            gh release upload "$release_tag" "${assets[@]}" --clobber
+          else
+            gh release create "$release_tag" "${assets[@]}" \
+              --title "MatronixOS ${release_tag}" \
+              --notes "$notes"
+          fi
+          echo "Релиз обновлён: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${release_tag}"

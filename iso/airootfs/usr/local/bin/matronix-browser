@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Matronix — браузер MatronixOS (PySide6/Qt WebEngine)
+exec /opt/matronix/browser/venv/bin/python /opt/matronix/browser/matronix.py "$@"
