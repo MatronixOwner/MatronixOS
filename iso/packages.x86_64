@@ -128,7 +128,9 @@ xcb-util-wm
 zip
 
 # --- Гостевые ОС (удобно тестировать ISO в виртуалках) ---
+hyperv
 open-vm-tools
+qemu-guest-agent
 virtualbox-guest-utils
 
 # --- Доступность (запись релизного ISO) ---

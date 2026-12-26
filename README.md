@@ -37,6 +37,15 @@
 3. Установщик запустится сам — или ярлык **«Установка MatronixOS»** на рабочем столе.
 4. После установки — вход под своим именем.
 
+## Hyper-V
+
+В Hyper-V система ставится так же, есть 3 важных момента: **Generation 2**,
+**Secure Boot выключен** (иначе чёрный экран), памяти на live+установку — **4 ГБ**
+статической. Полная таблица настроек, PowerShell-скрипт создания ВМ в один клик
+(`scripts/create-hyperv-vm.ps1`) и разбор проблем — в [docs/HYPERV.md](docs/HYPERV.md).
+В ISO уже включены гостевые службы Hyper-V (`hyperv`: KVP/VSS) — IP гостя виден
+прямо в Hyper-V Manager.
+
 ## Что предустановлено
 
 - **Matronix** (`matronix-browser`) — твой браузер, собран из [Matronix_Browser](https://github.com/MatronixOwner/Matronix_Browser)
