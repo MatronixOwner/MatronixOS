@@ -159,6 +159,13 @@ jobs:
           )"
 
           if gh release view "$release_tag" >/dev/null 2>&1; then
+            # Убираем ISO от прошлых сборок: имя файла содержит дату,
+            # --clobber сам их не перезапишет, и релиз обрастёт старыми частями.
+            for asset_id in $(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${release_tag}" \
+                --jq '.assets[] | select(.name | startswith("matronixos-")) | .id'); do
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}"
+              echo "Удалён устаревший ассет: $asset_id"
+            done
             gh release upload "$release_tag" "${assets[@]}" --clobber
           else
             gh release create "$release_tag" "${assets[@]}" \
