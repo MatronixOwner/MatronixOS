@@ -11,9 +11,9 @@ bootmodes=('bios.syslinux'
            'uefi.systemd-boot')
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
-# zstd-17: чуть плотнее упаковка ради одного файла ISO < 2 ГБ (GitHub limit),
-# распаковка на слабых ПК при этом почти не страдает
-airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '17' '-b' '1M')
+# zstd-19: максимально плотная упаковка ради одного файла ISO < 2 ГБ (GitHub limit).
+# Сборка дольше на несколько минут, зато образ заметно меньше.
+airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '19' '-b' '1M')
 bootstrap_tarball_compression=('zstd' '-c' '-T0' '--auto-threads=logical' '--long' '-19')
 kernel_params_aarch64="clk_ignore_unused pd_ignore_unused arm64.nopauth"
 file_permissions=(

@@ -22,7 +22,7 @@ done
 rm -rf /usr/share/doc /usr/share/gtk-doc /usr/share/info /usr/share/man 2>/dev/null || true
 
 # --- Прошивки, которые не нужны на x86-ПК с Hyper-V и обычными видеокартами ---
-# Оставляем: intel (iwlwifi), amdgpu, radeon, i915, realtek, mediatek, ath*, brcm
+# Оставляем: iwlwifi (файлы в корне firmware), amdgpu, i915, realtek, mediatek, ath*, brcm
 for d in \
     /usr/lib/firmware/nvidia \
     /usr/lib/firmware/qlogic \
@@ -40,9 +40,62 @@ for d in \
     /usr/lib/firmware/bnx2x \
     /usr/lib/firmware/cxgb4 \
     /usr/lib/firmware/ti-connectivity \
-    /usr/lib/firmware/intel/ice \
+    /usr/lib/firmware/intel \
+    /usr/lib/firmware/radeon \
+    /usr/lib/firmware/ath9k_htc \
 ; do
     [ -e "$d" ] && rm -rf "$d"
 done
+
+# --- Иконки: убираем большие размеры PNG (128+ и @2x), остаются до 64 и scalable ---
+for d in /usr/share/icons/*/[0-9]* /usr/share/icons/*/*/[0-9]* /usr/share/icons/*/*/*/[0-9]* /usr/share/icons/*/*@2x* /usr/share/icons/*/*/*@2x*; do
+    case "$d" in
+        */128|*/128x128|*/256|*/256x256|*/512|*/512x512|*/1024|*/1024x1024|*@2x*) [ -d "$d" ] && rm -rf "$d" ;;
+    esac
+done
+
+# --- Обои Plasma: оставляем только MatronixOS ---
+for d in /usr/share/wallpapers/*; do
+    case "$d" in
+        */MatronixOS) ;;
+        *) [ -d "$d" ] && rm -rf "$d" ;;
+    esac
+done
+
+# --- Python: тесты и инструменты разработки не нужны в готовой системе ---
+for d in /usr/lib/python3.*/test /usr/lib/python3.*/idlelib /usr/lib/python3.*/ensurepip \
+         /usr/lib/python3.*/tkinter/test /usr/lib/python3.*/lib2to3; do
+    [ -e "$d" ] && rm -rf "$d"
+done
+
+# --- Статические библиотеки (.a) нужны только разработчикам библиотек ---
+rm -f /usr/lib/*.a /usr/lib/qt6/*.a 2>/dev/null || true
+
+# --- Poppler: карты шрифтов CJK нужны только для китайских/японских/корейских PDF ---
+rm -rf /usr/share/poppler/cMap 2>/dev/null || true
+
+# --- Calamares: переводы установщика только ru/en ---
+for f in /usr/share/calamares/translations/*.qm; do
+    case "$f" in
+        *_ru.qm|*_en.qm) ;;
+        *) [ -e "$f" ] && rm -f "$f" ;;
+    esac
+done
+
+# --- Kate: подсветка синтаксиса только для популярных языков ---
+for f in /usr/share/katepart5/syntax/*; do
+    case "$f" in
+        *python*|*c++*|*cpp*|*bash*|*sh.xml|*html*|*javascript*|*json*|*css*|*markdown*|*xml*|*diff*|*make*|*sql*|*php*|*rust*|*go.xml*|*tex*|*text*|*txt*) ;;
+        *) [ -e "$f" ] && rm -f "$f" ;;
+    esac
+done
+
+# --- Модули ядра staging (экзотические/устаревшие драйверы) ---
+for d in /usr/lib/modules/*/kernel/drivers/staging; do
+    [ -e "$d" ] && rm -rf "$d"
+done
+
+# --- KIO: экзотические протоколы (телефоны/шары) не нужны ---
+rm -f /usr/lib/kio-extras/*mtp* /usr/lib/kio-extras/*smb* /usr/lib/kio-extras/*afp* 2>/dev/null || true
 
 exit 0

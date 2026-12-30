@@ -78,7 +78,7 @@ try {
 EOF
 )
 
-for variant in "" "-dark"; do
+for variant in "-dark"; do
     lf="$AIROOTFS/usr/share/plasma/look-and-feel/com.github.vinceliuice.WhiteSur${variant}/contents/layouts/org.kde.plasma.desktop-layout.js"
     if [ -f "$lf" ]; then
         printf '\n%s\n' "$WALLPAPER_JS" >> "$lf"
