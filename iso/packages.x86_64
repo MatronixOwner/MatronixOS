@@ -106,14 +106,11 @@ libxkbfile
 libxrandr
 libxss
 libxtst
-man-db
-man-pages
 nano
 noto-fonts
 noto-fonts-emoji
 pciutils
 rsync
-terminus-font
 ttf-dejavu
 ttf-liberation
 unzip

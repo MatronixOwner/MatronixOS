@@ -122,6 +122,33 @@ python3 -m venv "$AIROOTFS/opt/matronix/browser/venv"
 "$AIROOTFS/opt/matronix/browser/venv/bin/pip" install --no-cache-dir --disable-pip-version-check -q --upgrade pip
 "$AIROOTFS/opt/matronix/browser/venv/bin/pip" install --no-cache-dir --disable-pip-version-check \
     -r "$AIROOTFS/opt/matronix/browser/requirements.txt"
+
+# Обрезаем PySide6: браузеру нужны только Core/Gui/Widgets/Svg/WebChannel/WebEngine.
+# Остальные модули (3D, Charts, QML, Multimedia и т.д.), инструменты Qt и
+# переводы на все языки мира весят сотни мегабайт и не дают ISO влезть в 1 файл.
+log "Обрезаем PySide6 до модулей браузера"
+SITE="$(find "$AIROOTFS/opt/matronix/browser/venv/lib" -maxdepth 4 -name site-packages -type d 2>/dev/null | head -n1 || true)"
+if [ -n "${SITE:-}" ] && [ -d "$SITE/PySide6" ]; then
+    PYSIDE="$SITE/PySide6"
+    for mod in Qt3D* QtBluetooth* QtCharts* QtDataVisualization* QtDesigner* \
+               QtHelp* QtLocation* QtMultimedia* QtNetworkAuth* QtNfc* QtPdf* \
+               QtPositioning* QtQml* QtQuick* QtRemoteObjects* QtScxml* \
+               QtSensors* QtSerialBus* QtSerialPort* QtSpatialAudio* QtSql* \
+               QtSvgWidgets* QtTest* QtUiTools* QtWebEngineQuick* QtWebSockets*; do
+        rm -rf "$PYSIDE"/$mod
+    done
+    # Инструменты Qt (designer, linguist, qml-тулы) и QML-модули браузеру не нужны.
+    # Qt/libexec НЕ трогаем: там QtWebEngineProcess — сам Chromium браузера.
+    rm -rf "$PYSIDE/Qt/bin" "$PYSIDE/Qt/qml"
+    # Переводы Qt: только русские (английский — исходный язык интерфейса)
+    if [ -d "$PYSIDE/Qt/translations" ]; then
+        find "$PYSIDE/Qt/translations" -name '*.qm' ! -name '*_ru.qm' -delete 2>/dev/null || true
+    fi
+    # Языковые паки Chromium (WebEngine): оставляем английский и русский
+    find "$PYSIDE" -name 'qtwebengine_*.pak' \
+        ! -name 'qtwebengine_en-US.pak' ! -name 'qtwebengine_ru.pak' \
+        ! -name 'qtwebengine_resources*.pak' -delete 2>/dev/null || true
+fi
 chmod +x "$AIROOTFS/opt/matronix/browser/venv/bin/"* || true
 
 # ------------------------------------------- 3b. Calamares (установщик)

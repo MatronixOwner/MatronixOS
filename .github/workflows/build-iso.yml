@@ -103,11 +103,12 @@ jobs:
 
           (cd out && sha256sum "$base" > "$base.sha256")
 
-          # GitHub Releases: не более 2 ГБ на файл — дробим при необходимости
+          # GitHub Releases: лимит 2 GiB на файл. MatronixOS собирается
+          # ОДНИМ файлом .iso; деление на части — только аварийный запасной путь.
           size=$(stat -c%s "$iso")
-          max=$((1900 * 1024 * 1024))
+          max=$((2000 * 1024 * 1024))
           if (( size > max )); then
-            echo "ISO больше 1900 МБ — делим на части"
+            echo "ISO больше 2000 МиБ — делим на части (запасной путь)"
             split -b 1900M -d -a 3 "$iso" "$iso.part-"
             rm -f "$iso"
           fi
