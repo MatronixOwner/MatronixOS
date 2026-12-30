@@ -39,7 +39,6 @@ xfsprogs
 iw
 modemmanager
 networkmanager
-openssh
 reflector
 usb_modeswitch
 wpa_supplicant
@@ -49,7 +48,6 @@ wireless-regdb
 bluedevil
 breeze
 dolphin
-gwenview
 kate
 kcalc
 kcoreaddons
@@ -58,13 +56,13 @@ konsole
 kpmcore
 kvantum
 libxml2
-okular
 plasma-meta
 plasma-nm
 plasma-pa
 polkit-qt6
 qt6-declarative
 qt6-svg
+qt6-webengine
 qt6-tools
 sddm
 spectacle
@@ -74,8 +72,6 @@ yaml-cpp
 # (в официальных репозиториях Arch его нет)
 
 # --- Кодеки и мультимедиа ---
-ffmpeg
-mpv
 pipewire
 pipewire-alsa
 pipewire-pulse
@@ -95,7 +91,6 @@ vulkan-radeon
 
 # --- Утилиты и шрифты ---
 curl
-git
 less
 nss
 nspr
@@ -112,7 +107,6 @@ noto-fonts-emoji
 pciutils
 rsync
 ttf-dejavu
-ttf-liberation
 unzip
 usbutils
 wget

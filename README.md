@@ -21,7 +21,7 @@
 | 🎨 **Стиль** | Тёмно-серый «Liquid Glass»: тема WhiteSur, док внизу, меню-бар сверху, обои из матового стекла |
 | 🪶 **Лёгкость** | zram вместо свопа, выключенные индексация Baloo и тяжёлые эффекты, без ненужных сервисов — **хватает 1 ГБ ОЗУ** |
 | 🎮 **Игры** | Vulkan (AMD/Intel), Mesa, GameMode, MangoHud, MatronixPrismLauncher (Minecraft + Modrinth) уже внутри; Steam — одной командой |
-| 📦 **Готово к работе** | Браузер Matronix, Konsole, Dolphin, Kate, Okular, Gwenview, ark, Spectacle |
+| 📦 **Готово к работе** | Браузер Matronix (интернет, PDF и картинки), Konsole, Dolphin, Kate, Spectacle |
 | 🔧 **Установка** | Calamares: несколько кликов, dual-boot с Windows, ext4/btrfs/xfs |
 | 🌐 **Лёгкая в освоении** | Всё как на маке: клик один — открытие, док с приложениями, меню «Пуск» слева сверху |
 
