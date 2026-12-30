@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Matronix Setup
+Comment=Помощник MatronixOS: Steam, игры, обновления
+Exec=konsole -e matronix-setup help
+Icon=preferences-system
+Terminal=false
+Categories=System;Settings;

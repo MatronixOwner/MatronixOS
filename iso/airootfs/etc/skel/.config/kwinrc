@@ -1,0 +1,24 @@
+# Тёмно-серые окна в стиле macOS (aurorae WhiteSur dark)
+[org.kde.kdecoration2]
+ButtonsOnLeft=XAI
+ButtonsOnRight=
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__WhiteSur-dark
+
+[Effect-blur]
+Enabled=false
+
+[Effect-contrast]
+Enabled=false
+
+[Effect-thumbnailaside]
+Enabled=false
+
+[Effect-magiclamp]
+Enabled=false
+
+[Effect-squares]
+Enabled=false
+
+[Compositing]
+LatencyPolicy=Balanced

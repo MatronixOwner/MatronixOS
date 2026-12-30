@@ -1,0 +1,13 @@
+# MatronixOS — тёмная серая тема (Liquid Glass)
+[General]
+ColorScheme=WhiteSurDark
+font=Noto Sans,10,-1,5,50,0,0,0,0,0
+
+[Icons]
+Theme=WhiteSur
+
+[KDE]
+WidgetStyle=kvantum
+LookAndFeelPackage=com.github.vinceliuice.WhiteSur-dark
+SingleClick=true
+ShowIconsInMenus=true
