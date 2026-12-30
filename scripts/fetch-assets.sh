@@ -154,6 +154,9 @@ if [ ! -x "$AIROOTFS/usr/bin/calamares" ]; then
     cmake --build "$CACHE/calamares-build" -j"$(nproc)"
     DESTDIR="$AIROOTFS" cmake --install "$CACHE/calamares-build"
     chmod +x "$AIROOTFS/usr/bin/calamares"
+    # Временные файлы сборки Calamares весят ~1 ГБ — удаляем сразу,
+    # чтобы на раннере хватало диска для squashfs.
+    rm -rf "$CACHE/calamares-build" "$CACHE/calamares-src"
 fi
 
 # ------------------------------------ 4. MatronixPrismLauncher (Minecraft)
@@ -222,5 +225,7 @@ fi
 chmod +x "$AIROOTFS/usr/local/bin/"* 2>/dev/null || true
 chmod +x "$AIROOTFS/home/matronix/Desktop/"*.desktop 2>/dev/null || true
 
+# Распакованный лаунчер больше не нужен — только установленный в airootfs
+rm -rf "$CACHE/launcher-extract"
 log "Готово: темы, браузер и лаунчер размещены в airootfs"
 du -sh "$AIROOTFS/opt/matronix" || true
