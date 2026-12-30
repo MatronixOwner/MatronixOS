@@ -11,4 +11,4 @@ Target = *
 Description = MatronixOS: pruning locales, docs and unneeded firmware for single-file ISO...
 When = PostTransaction
 Depends = coreutils
-Exec = /usr/local/lib/matronix-prune.sh
+Exec = /bin/sh /usr/local/lib/matronix-prune.sh

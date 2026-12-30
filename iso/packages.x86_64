@@ -9,7 +9,6 @@ dosfstools
 e2fsprogs
 efibootmgr
 exfatprogs
-f2fs-tools
 fuse2
 gptfdisk
 grub
@@ -28,7 +27,6 @@ parted
 python
 sof-firmware
 zram-generator
-smartmontools
 squashfs-tools
 sudo
 syslinux
@@ -39,7 +37,6 @@ xfsprogs
 iw
 modemmanager
 networkmanager
-reflector
 usb_modeswitch
 wpa_supplicant
 wireless-regdb
@@ -49,7 +46,6 @@ bluedevil
 breeze
 dolphin
 kate
-kcalc
 kcoreaddons
 ki18n
 konsole
