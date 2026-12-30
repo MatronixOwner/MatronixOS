@@ -70,17 +70,29 @@ jobs:
               pacman -S --noconfirm --needed archiso git curl python file
               echo "[3/4] fetch-assets (темы, браузер, лаунчер)"
               ./scripts/fetch-assets.sh
-              echo "Размеры ключевых папок airootfs (для контроля размера ISO):"
-              for p in opt/matronix opt/matronix/browser usr/lib/firmware usr/lib/modules usr/share/icons usr/share/plasma usr/lib/qt6 usr/lib/dri usr/lib32 usr/share/fonts; do
-                if [ -e "/workspace/iso/airootfs/$p" ]; then
-                  echo "::notice title=du::$p $(du -sm "/workspace/iso/airootfs/$p" | cut -f1)MB"
-                fi
-              done
-              echo "::notice title=du::python-libs $(du -scm /workspace/iso/airootfs/usr/lib/python* 2>/dev/null | tail -1 | cut -f1)MB"
-              echo "::notice title=du::usr-total $(du -sm /workspace/iso/airootfs/usr | cut -f1)MB"
-              echo "::notice title=du::airootfs-total $(du -sm /workspace/iso/airootfs | cut -f1)MB"
               echo "[4/4] mkarchiso"
               mkarchiso -v -w /workspace/.tmp/work -o /workspace/out /workspace/iso
+              echo "Размеры ключевых папок внутри готового squashfs:"
+              SFS=$(find /workspace/.tmp/work -name airootfs.sfs | head -n1)
+              if [ -n "$SFS" ]; then
+                fw=0; mod=0; py=0; usrlib=0; optm=0; usrshare=0
+                while read -r mode links uid gid size rest; do
+                  case "$rest" in
+                    /usr/lib/firmware/*) fw=$((fw+size));;
+                    /usr/lib/modules/*) mod=$((mod+size));;
+                    /usr/lib/python*) py=$((py+size));;
+                    /opt/matronix/*) optm=$((optm+size));;
+                    /usr/share/*) usrshare=$((usrshare+size));;
+                  esac
+                  case "$rest" in /usr/lib/*) usrlib=$((usrlib+size));; esac
+                done < <(unsquashfs -ll "$SFS" 2>/dev/null)
+                echo "::notice title=squashfs-du::firmware $((fw/1024/1024))MB"
+                echo "::notice title=squashfs-du::modules $((mod/1024/1024))MB"
+                echo "::notice title=squashfs-du::python $((py/1024/1024))MB"
+                echo "::notice title=squashfs-du::usr-lib-total $((usrlib/1024/1024))MB"
+                echo "::notice title=squashfs-du::opt-matronix $((optm/1024/1024))MB"
+                echo "::notice title=squashfs-du::usr-share $((usrshare/1024/1024))MB"
+              fi
             ' 2>&1 | tee "$RUNNER_TEMP/build.log"; then
             {
               echo "### Ошибка сборки MatronixOS (последние строки лога)"

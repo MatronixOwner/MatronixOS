@@ -30,7 +30,7 @@ mkdir -p "$AIROOTFS/usr/share/plasma/desktoptheme" \
          "$AIROOTFS/usr/share/color-schemes" \
          "$AIROOTFS/usr/share/Kvantum"
 
-for variant in "" "-dark"; do
+for variant in "-dark"; do
     rm -rf "$AIROOTFS/usr/share/plasma/desktoptheme/WhiteSur${variant}"
     cp -r "$SRC/plasma/desktoptheme/WhiteSur${variant}" "$AIROOTFS/usr/share/plasma/desktoptheme/"
     cp -r "$SRC/plasma/desktoptheme/icons"  "$AIROOTFS/usr/share/plasma/desktoptheme/WhiteSur${variant}/" 2>/dev/null || true
@@ -42,7 +42,6 @@ for variant in "" "-dark"; do
 done
 
 cp -r "$SRC/color-schemes/." "$AIROOTFS/usr/share/color-schemes/"
-cp -r "$SRC/Kvantum/WhiteSur"       "$AIROOTFS/usr/share/Kvantum/" 2>/dev/null || true
 cp -r "$SRC/Kvantum/WhiteSur-dark"  "$AIROOTFS/usr/share/Kvantum/" 2>/dev/null || true
 
 # Оконные декорации (кнопки окна как в macOS)
@@ -57,7 +56,6 @@ stage_aurorae() {
     cp "$SRC/aurorae/main/${name}rc" "$dest/${name}rc"
     sed -i "s/WhiteSur/$name/g" "$dest/metadata.desktop" "$dest/metadata.json"
 }
-stage_aurorae ""
 stage_aurorae "-dark"
 
 # ------------------------------------- 2. Раскладка «меню сверху + док»
@@ -113,43 +111,27 @@ if [ ! -d "$CACHE/Matronix_Browser/.git" ]; then
     log "Клонируем Matronix_Browser"
     git clone --depth 1 https://github.com/MatronixOwner/Matronix_Browser "$CACHE/Matronix_Browser"
 fi
-log "Собираем окружение браузера (PySide6 + QtWebEngine)"
+log "Браузер Matronix на системном PySide6 (без venv: экономия сотен МБ в ISO)"
 rm -rf "$AIROOTFS/opt/matronix/browser"
 mkdir -p "$AIROOTFS/opt/matronix"
 cp -r "$CACHE/Matronix_Browser" "$AIROOTFS/opt/matronix/browser"
 rm -rf "$AIROOTFS/opt/matronix/browser/.git"
-python3 -m venv "$AIROOTFS/opt/matronix/browser/venv"
-"$AIROOTFS/opt/matronix/browser/venv/bin/pip" install --no-cache-dir --disable-pip-version-check -q --upgrade pip
-"$AIROOTFS/opt/matronix/browser/venv/bin/pip" install --no-cache-dir --disable-pip-version-check \
-    -r "$AIROOTFS/opt/matronix/browser/requirements.txt"
-
-# Обрезаем PySide6: браузеру нужны только Core/Gui/Widgets/Svg/WebChannel/WebEngine.
-# Остальные модули (3D, Charts, QML, Multimedia и т.д.), инструменты Qt и
-# переводы на все языки мира весят сотни мегабайт и не дают ISO влезть в 1 файл.
-log "Обрезаем PySide6 до модулей браузера"
-SITE="$(find "$AIROOTFS/opt/matronix/browser/venv/lib" -maxdepth 4 -name site-packages -type d 2>/dev/null | head -n1 || true)"
-if [ -n "${SITE:-}" ] && [ -d "$SITE/PySide6" ]; then
-    PYSIDE="$SITE/PySide6"
-    for mod in Qt3D* QtBluetooth* QtCharts* QtDataVisualization* QtDesigner* \
-               QtHelp* QtLocation* QtMultimedia* QtNetworkAuth* QtNfc* QtPdf* \
-               QtPositioning* QtQml* QtQuick* QtRemoteObjects* QtScxml* \
-               QtSensors* QtSerialBus* QtSerialPort* QtSpatialAudio* QtSql* \
-               QtSvgWidgets* QtTest* QtUiTools* QtWebEngineQuick* QtWebSockets*; do
-        rm -rf "$PYSIDE"/$mod
-    done
-    # Инструменты Qt (designer, linguist, qml-тулы) и QML-модули браузеру не нужны.
-    # Qt/libexec НЕ трогаем: там QtWebEngineProcess — сам Chromium браузера.
-    rm -rf "$PYSIDE/Qt/bin" "$PYSIDE/Qt/qml"
-    # Переводы Qt: только русские (английский — исходный язык интерфейса)
-    if [ -d "$PYSIDE/Qt/translations" ]; then
-        find "$PYSIDE/Qt/translations" -name '*.qm' ! -name '*_ru.qm' -delete 2>/dev/null || true
-    fi
-    # Языковые паки Chromium (WebEngine): оставляем английский и русский
-    find "$PYSIDE" -name 'qtwebengine_*.pak' \
-        ! -name 'qtwebengine_en-US.pak' ! -name 'qtwebengine_ru.pak' \
-        ! -name 'qtwebengine_resources*.pak' -delete 2>/dev/null || true
+# Системный PySide6 вместо venv со своим Qt (дублировал Qt6 из Plasma на сотни МБ).
+# Имя пакета определяем по репозиториям Arch и дописываем в packages.x86_64,
+# чтобы последующий pacstrap поставил именно его.
+PYSIDE_PKG=""
+for cand in pyside6 python-pyside6 python3-pyside6; do
+    if pacman -Si "$cand" >/dev/null 2>&1; then PYSIDE_PKG="$cand"; break; fi
+done
+if [ -z "$PYSIDE_PKG" ]; then
+    echo "ОШИБКА: в репозиториях Arch не найден пакет PySide6 (pyside6 / python-pyside6)"
+    exit 1
 fi
-chmod +x "$AIROOTFS/opt/matronix/browser/venv/bin/"* || true
+echo "::notice title=pyside6-package::$PYSIDE_PKG"
+grep -qx "$PYSIDE_PKG" "$ROOT/iso/packages.x86_64" || echo "$PYSIDE_PKG" >> "$ROOT/iso/packages.x86_64"
+if pacman -Si python-cryptography >/dev/null 2>&1; then
+    grep -qx "python-cryptography" "$ROOT/iso/packages.x86_64" || echo "python-cryptography" >> "$ROOT/iso/packages.x86_64"
+fi
 
 # ------------------------------------------- 3b. Calamares (установщик)
 # В официальных репозиториях Arch пакета calamares нет — собираем релиз с GitHub.
@@ -216,6 +198,10 @@ else
     fi
 fi
 chmod +x "$AIROOTFS/opt/matronix/launcher/matronix-launcher"
+# В portable-сборке лежат собственные библиотеки Qt. Системный Qt6 (Plasma)
+# совместим по SONAME и уже есть в ISO — дубли удаляем (AppImage не пострадает).
+find "$AIROOTFS/opt/matronix/launcher" -name 'libQt6*.so*' -delete 2>/dev/null || true
+find "$AIROOTFS/opt/matronix/launcher" -name '*.qm' ! -name '*_ru.qm' ! -name '*_en.qm' -delete 2>/dev/null || true
 # исполняемые скрипты рядом (если есть)
 find "$AIROOTFS/opt/matronix/launcher" -maxdepth 2 -type f -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 

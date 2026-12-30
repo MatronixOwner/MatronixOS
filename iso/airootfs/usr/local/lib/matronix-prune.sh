@@ -98,4 +98,18 @@ done
 # --- KIO: экзотические протоколы (телефоны/шары) не нужны ---
 rm -f /usr/lib/kio-extras/*mtp* /usr/lib/kio-extras/*smb* /usr/lib/kio-extras/*afp* 2>/dev/null || true
 
+
+# --- Шрифты Noto: оставляем основной Sans (кириллица+латиница) и Mono ---
+for f in /usr/share/fonts/noto/*; do
+    case "$f" in
+        *NotoSans-Regular*|*NotoSans-Bold*|*NotoSans-Italic*|*NotoSansMono-Regular*|*NotoSansMono-Bold*|*NotoSansSymbols*|*NotoSansDisplay-*) ;;
+        *) [ -e "$f" ] && rm -f "$f" ;;
+    esac
+done
+
+# --- Модули ядра для ТВ-тюнеров (DVB frontends) ---
+for d in /usr/lib/modules/*/kernel/drivers/media/dvb-frontends; do
+    [ -e "$d" ] && rm -rf "$d"
+done
+
 exit 0
