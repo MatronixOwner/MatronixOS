@@ -78,13 +78,13 @@ jobs:
                 fw=0; mod=0; py=0; usrlib=0; optm=0; usrshare=0
                 while read -r mode links uid gid size rest; do
                   case "$rest" in
-                    /usr/lib/firmware/*) fw=$((fw+size));;
-                    /usr/lib/modules/*) mod=$((mod+size));;
-                    /usr/lib/python*) py=$((py+size));;
-                    /opt/matronix/*) optm=$((optm+size));;
-                    /usr/share/*) usrshare=$((usrshare+size));;
+                    */usr/lib/firmware/*) fw=$((fw+size));;
+                    */usr/lib/modules/*) mod=$((mod+size));;
+                    */usr/lib/python*) py=$((py+size));;
+                    */opt/matronix/*) optm=$((optm+size));;
+                    */usr/share/*) usrshare=$((usrshare+size));;
                   esac
-                  case "$rest" in /usr/lib/*) usrlib=$((usrlib+size));; esac
+                  case "$rest" in */usr/lib/*) usrlib=$((usrlib+size));; esac
                 done < <(unsquashfs -ll "$SFS" 2>/dev/null)
                 echo "::notice title=squashfs-du::firmware $((fw/1024/1024))MB"
                 echo "::notice title=squashfs-du::modules $((mod/1024/1024))MB"
@@ -127,9 +127,9 @@ jobs:
           # GitHub Releases: лимит 2 GiB на файл. MatronixOS собирается
           # ОДНИМ файлом .iso; деление на части — только аварийный запасной путь.
           size=$(stat -c%s "$iso")
-          max=$((2000 * 1024 * 1024))
+          max=$((2040 * 1024 * 1024))
           if (( size > max )); then
-            echo "ISO больше 2000 МиБ — делим на части (запасной путь)"
+            echo "ISO больше 2040 МиБ — делим на части (запасной путь)"
             split -b 1900M -d -a 3 "$iso" "$iso.part-"
             rm -f "$iso"
           fi
@@ -181,6 +181,11 @@ jobs:
           )"
 
           if gh release view "$release_tag" >/dev/null 2>&1; then
+            # Убираем старые ISO/части прошлых сборок, чтобы в релизе лежал
+            # ровно один актуальный .iso (и его .sha256), без копий по датам.
+            for old_id in $(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${release_tag}" --jq '.assets[] | select(.name | test("^matronixos-.*\\.iso")) | .id' 2>/dev/null); do
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${old_id}" >/dev/null 2>&1 || true
+            done
             gh release upload "$release_tag" "${assets[@]}" --clobber
           else
             gh release create "$release_tag" "${assets[@]}" \

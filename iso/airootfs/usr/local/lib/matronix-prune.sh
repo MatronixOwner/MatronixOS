@@ -102,13 +102,20 @@ rm -f /usr/lib/kio-extras/*mtp* /usr/lib/kio-extras/*smb* /usr/lib/kio-extras/*a
 # --- Шрифты Noto: оставляем основной Sans (кириллица+латиница) и Mono ---
 for f in /usr/share/fonts/noto/*; do
     case "$f" in
-        *NotoSans-Regular*|*NotoSans-Bold*|*NotoSans-Italic*|*NotoSansMono-Regular*|*NotoSansMono-Bold*|*NotoSansSymbols*|*NotoSansDisplay-*) ;;
+        */NotoSans-Regular.ttf|*/NotoSans-Bold.ttf|*/NotoSans-Italic.ttf|*/NotoSans-BoldItalic.ttf|*/NotoSansMono-Regular.ttf|*/NotoSansMono-Bold.ttf|*/NotoSansMono-Italic.ttf|*/NotoSansMono-BoldItalic.ttf|*/NotoSansSymbols-Regular.ttf|*/NotoSansSymbols2-Regular.ttf) ;;
         *) [ -e "$f" ] && rm -f "$f" ;;
     esac
 done
 
-# --- Модули ядра для ТВ-тюнеров (DVB frontends) ---
-for d in /usr/lib/modules/*/kernel/drivers/media/dvb-frontends; do
+# --- Модули ядра: ТВ-тюнеры, FM-радио, промышленные датчики (не нужны) ---
+for d in /usr/lib/modules/*/kernel/drivers/media/dvb-* \
+         /usr/lib/modules/*/kernel/drivers/media/usb/dvb-usb* \
+         /usr/lib/modules/*/kernel/drivers/media/usb/em28xx* \
+         /usr/lib/modules/*/kernel/drivers/media/usb/cx231xx* \
+         /usr/lib/modules/*/kernel/drivers/media/usb/pvrusb2* \
+         /usr/lib/modules/*/kernel/drivers/media/pci \
+         /usr/lib/modules/*/kernel/drivers/media/radio \
+         /usr/lib/modules/*/kernel/drivers/iio; do
     [ -e "$d" ] && rm -rf "$d"
 done
 
