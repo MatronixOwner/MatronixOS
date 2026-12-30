@@ -70,6 +70,15 @@ jobs:
               pacman -S --noconfirm --needed archiso git curl python file
               echo "[3/4] fetch-assets (темы, браузер, лаунчер)"
               ./scripts/fetch-assets.sh
+              echo "Размеры ключевых папок airootfs (для контроля размера ISO):"
+              for p in opt/matronix opt/matronix/browser usr/lib/firmware usr/lib/modules usr/share/icons usr/share/plasma usr/lib/qt6 usr/lib/dri usr/lib32 usr/share/fonts; do
+                if [ -e "/workspace/iso/airootfs/$p" ]; then
+                  echo "::notice title=du::$p $(du -sm "/workspace/iso/airootfs/$p" | cut -f1)MB"
+                fi
+              done
+              echo "::notice title=du::python-libs $(du -scm /workspace/iso/airootfs/usr/lib/python* 2>/dev/null | tail -1 | cut -f1)MB"
+              echo "::notice title=du::usr-total $(du -sm /workspace/iso/airootfs/usr | cut -f1)MB"
+              echo "::notice title=du::airootfs-total $(du -sm /workspace/iso/airootfs | cut -f1)MB"
               echo "[4/4] mkarchiso"
               mkarchiso -v -w /workspace/.tmp/work -o /workspace/out /workspace/iso
             ' 2>&1 | tee "$RUNNER_TEMP/build.log"; then
