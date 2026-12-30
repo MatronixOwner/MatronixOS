@@ -1,0 +1,14 @@
+# remove from airootfs!
+# Обрезка переводов/документации/прошивок во время pacstrap:
+# ISO MatronixOS должен помещаться в ОДИН файл < 2 ГБ.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = MatronixOS: pruning locales, docs and unneeded firmware for single-file ISO...
+When = PostTransaction
+Depends = coreutils
+Exec = /usr/local/lib/matronix-prune.sh

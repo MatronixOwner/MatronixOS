@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Установка MatronixOS
+Comment=Запуск установщика при входе в live-сессию
+Exec=sudo -E calamares
+Icon=calamares
+Terminal=false
+NoDisplay=false

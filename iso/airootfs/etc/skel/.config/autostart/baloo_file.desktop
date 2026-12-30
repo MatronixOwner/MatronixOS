@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Baloo File Indexer
+Comment=Disabled on MatronixOS for low memory usage
+Exec=/bin/true
+Hidden=true
+NoDisplay=true
+X-KDE-autostart-after=phase
